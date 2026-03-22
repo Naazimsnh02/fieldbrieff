@@ -5,21 +5,12 @@
       "src": "server/index.js",
       "use": "@vercel/node",
       "config": {
-        "maxDuration": 30
-      }
-    },
-    {
-      "src": "client/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
+        "maxDuration": 30,
+        "includeFiles": "client/dist/**"
       }
     }
   ],
   "routes": [
-    { "src": "/tool/(.*)", "dest": "server/index.js" },
-    { "src": "/health", "dest": "server/index.js" },
-    { "src": "/webhook/(.*)", "dest": "server/index.js" },
-    { "src": "/(.*)", "dest": "client/dist/$1" }
+    { "src": "/(.*)", "dest": "server/index.js" }
   ]
 }
