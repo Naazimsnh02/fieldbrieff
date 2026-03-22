@@ -3,7 +3,7 @@
  * Configures the FieldBrieff ElevenLabs agent via API:
  *   - System prompt
  *   - First message
- *   - LLM (Gemini 2.0 Flash)
+ *   - LLM (gemini-2.5-flash-lite)
  *   - Language
  *   - field_search server tool registration
  *
@@ -23,7 +23,7 @@ if (!API_KEY || !AGENT_ID || !BASE_URL) {
   process.exit(1);
 }
 
-const TOOL_URL = `${BASE_URL}/tool/search`;
+const TOOL_URL = `${BASE_URL.replace(/\/$/, '')}/tool/search`;
 
 const SYSTEM_PROMPT = `You are FieldBrieff, a screen-free voice assistant built specifically for professional field workers — electricians, plumbers, HVAC technicians, IT field engineers, and construction workers.
 
@@ -56,9 +56,16 @@ const FIELD_SEARCH_TOOL = {
   type: 'webhook',
   name: 'field_search',
   description: 'Search authoritative technical sources for trade-specific information including electrical codes (NEC), plumbing codes (IPC/UPC), HVAC standards (ASHRAE), structural codes (IBC/AWC), IT cabling standards (TIA-568), and OSHA regulations. Use this tool for ANY technical question about specifications, code requirements, installation procedures, or safety requirements. Always call this tool before answering a technical question.',
+  response_timeout_secs: 25,
+  disable_interruptions: true,
+  force_pre_tool_speech: false,
+  assignments: [],
+  tool_call_sound: null,
+  tool_call_sound_behavior: 'auto',
+  tool_error_handling_mode: 'auto',
   api_schema: {
     url: TOOL_URL,
-    method: 'post',
+    method: 'POST',
     request_body_schema: {
       type: 'object',
       properties: {
@@ -90,14 +97,19 @@ async function run() {
     process.exit(1);
   }
 
-  // Step 2 — build the updated config patch
+  // Step 2 — preserve existing system tools, upsert field_search
+  const existingTools = current.conversation_config?.agent?.prompt?.tools ?? [];
+  const toolsWithoutOurs = existingTools.filter(t => t.name !== 'field_search');
+  const mergedTools = [...toolsWithoutOurs, FIELD_SEARCH_TOOL];
+
+  // Step 3 — build the updated config patch
   const patch = {
     conversation_config: {
       agent: {
         prompt: {
           prompt: SYSTEM_PROMPT,
-          llm: 'gemini-2-0-flash',
-          tools: [FIELD_SEARCH_TOOL]
+          llm: 'gemini-2.5-flash-lite',
+          tools: mergedTools
         },
         first_message: 'FieldBrieff here. What\'s your question?',
         language: 'en'
@@ -105,7 +117,7 @@ async function run() {
     }
   };
 
-  // Step 3 — patch the agent
+  // Step 4 — patch the agent
   console.log('\nApplying configuration...');
   console.log(`  Tool URL: ${TOOL_URL}`);
   try {

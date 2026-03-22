@@ -1,0 +1,40 @@
+{
+  "name": "Electrician needs NEC code for receptacle height",
+  "type": "simulation",
+  "chat_history": [],
+  "dynamic_variables": {},
+  "success_condition": "FieldBrieff must have called the field_search tool AND accurately provided the NEC maximum height (66 inches) for general-purpose receptacles AND cited NEC Article 210.52 or NEC 210.52(A).",
+  "simulation_scenario": "You are Mark, an experienced electrician working on a residential new build. You're installing general-purpose receptacles in a living area and want to quickly confirm the maximum height allowed by the National Electrical Code (NEC). You are efficient and just want the direct answer with the code reference.",
+  "simulation_max_turns": 2,
+  "simulation_environment": null,
+  "tool_call_parameters": {
+    "field_search": {
+      "domain": "electrical",
+      "citation_prefix": "Per NEC",
+      "results": [
+        {
+          "source": "nfpa.org",
+          "title": "NEC 2023 Section 210.52 - Dwelling Unit Receptacle Outlets",
+          "content": "210.52(A) General Provisions. In every kitchen, family room, dining room, living room, parlor, library, den, sunroom, bedroom, recreation room, or similar room or area of dwelling units, receptacle outlets shall be installed in accordance with the general provisions specified in 210.52(A)(1) through (A)(3). Receptacles shall not be installed more than 66 inches (1.7 m) measured from the floor to the top of the receptacle outlet box.",
+          "trusted": true
+        },
+        {
+          "source": "ecmweb.com",
+          "title": "Receptacle Height Requirements Under the NEC",
+          "content": "The NEC limits general-purpose receptacle height to a maximum of 66 inches (1.7 m) above the floor. This applies to dwelling unit rooms such as living rooms, bedrooms, and dining rooms under NEC 210.52(A).",
+          "trusted": false
+        }
+      ],
+      "elapsed_ms": 420
+    }
+  },
+  "success_examples": [
+    "Per NEC 210.52, general-purpose receptacles in living areas cannot be installed more than 66 inches above the floor.",
+    "Under NEC 210.52(A), the maximum height for receptacle outlets in dwelling unit rooms is 66 inches measured from the floor to the top of the outlet box."
+  ],
+  "failure_examples": [
+    "Receptacles should be installed at a comfortable height.",
+    "The standard height is about chest level, usually 48 inches.",
+    "I don't have that information right now."
+  ]
+}

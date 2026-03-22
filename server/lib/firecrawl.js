@@ -36,6 +36,10 @@ export async function firecrawlSearch(query, options = {}) {
 
   } catch (err) {
     console.error('[Firecrawl] Search error:', err.message);
+    if (err.response) {
+      console.error('[Firecrawl] Status:', err.response.status);
+      console.error('[Firecrawl] Response:', JSON.stringify(err.response.data));
+    }
     return [];
   }
 }
