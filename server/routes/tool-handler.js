@@ -41,16 +41,10 @@ router.post('/search', async (req, res) => {
       .map(r => ({
         source: r.domain,
         title: r.title,
-        // Strip base64 image data and markdown image tags before slicing
-        content: r.content
-          .replace(/!\[.*?\]\(data:[^)]+\)/g, '')
-          .replace(/data:image\/[^\s)]+/g, '')
-          .trim()
-          .slice(0, 800),
+        content: r.content.slice(0, 600),
         trusted: r.trustScore === 2
       }))
-      // Drop results where content is too short to be useful after cleaning
-      .filter(r => r.content.length > 100);
+      .slice(0, 3);
 
     const elapsed = Date.now() - startTime;
     console.log(`[Tool] Responded in ${elapsed}ms | Domain: ${domain} | Results: ${formattedResults.length}`);

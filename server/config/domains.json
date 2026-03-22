@@ -4,7 +4,8 @@
     "trusted_sources": [
       "nfpa.org", "ecmweb.com", "electricalknowledge.com",
       "eaton.com", "schneider-electric.com", "hubbell.com",
-      "osha.gov/laws-regs/regulations/standardnumber/1910"
+      "osha.gov/laws-regs/regulations/standardnumber/1910",
+      "up.codes", "codes.iccsafe.org", "electricallicenserenewal.com"
     ],
     "query_suffix": "NEC code electrical code compliance",
     "citation_prefix": "Per NEC"
@@ -13,7 +14,8 @@
     "keywords": ["pipe", "drain", "fitting", "psi", "pressure", "valve", "sewer", "DWV", "copper", "PVC", "flow", "IPC", "UPC"],
     "trusted_sources": [
       "iapmo.org", "phcppros.com", "plumbingperspective.com",
-      "osha.gov", "watts.com", "victaulic.com"
+      "osha.gov", "watts.com", "victaulic.com",
+      "up.codes", "codes.iccsafe.org"
     ],
     "query_suffix": "IPC UPC plumbing code",
     "citation_prefix": "Per IPC"
@@ -40,7 +42,8 @@
     "keywords": ["bolt", "anchor", "beam", "joist", "shear", "load", "lag", "LVL", "PSL", "LSL", "stud", "IBC", "AWC"],
     "trusted_sources": [
       "awc.org", "strongtie.com", "iccsafe.org",
-      "apawood.org", "weyerhaeuser.com/woodproducts"
+      "apawood.org", "weyerhaeuser.com/woodproducts",
+      "up.codes", "codes.iccsafe.org"
     ],
     "query_suffix": "IBC AWC structural code installation",
     "citation_prefix": "Per AWC"
