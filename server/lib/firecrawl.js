@@ -3,7 +3,7 @@ import axios from 'axios';
 const FIRECRAWL_BASE = 'https://api.firecrawl.dev/v1';
 
 export async function firecrawlSearch(query, options = {}) {
-  const { limit = 5, timeout = 12000 } = options;
+  const { limit = 3, timeout = 6000 } = options;
 
   try {
     const response = await axios.post(

@@ -57,7 +57,7 @@ export default function App() {
               </svg>
             </div>
             <div className="phone-info">
-              <strong>+1 (XXX) XXX-XXXX</strong>
+              <strong>+1 (254) 321-2650</strong>
               <div className="sub">Works on any phone. No app needed.</div>
             </div>
           </div>
