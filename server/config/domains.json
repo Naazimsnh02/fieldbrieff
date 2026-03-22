@@ -1,0 +1,54 @@
+{
+  "electrical": {
+    "keywords": ["wire", "gauge", "circuit", "breaker", "amps", "volts", "panel", "conduit", "AWG", "AFCI", "GFCI", "load", "NEC", "electrical"],
+    "trusted_sources": [
+      "nfpa.org", "ecmweb.com", "electricalknowledge.com",
+      "eaton.com", "schneider-electric.com", "hubbell.com",
+      "osha.gov/laws-regs/regulations/standardnumber/1910"
+    ],
+    "query_suffix": "NEC code electrical code compliance",
+    "citation_prefix": "Per NEC"
+  },
+  "plumbing": {
+    "keywords": ["pipe", "drain", "fitting", "psi", "pressure", "valve", "sewer", "DWV", "copper", "PVC", "flow", "IPC", "UPC"],
+    "trusted_sources": [
+      "iapmo.org", "phcppros.com", "plumbingperspective.com",
+      "osha.gov", "watts.com", "victaulic.com"
+    ],
+    "query_suffix": "IPC UPC plumbing code",
+    "citation_prefix": "Per IPC"
+  },
+  "hvac": {
+    "keywords": ["refrigerant", "BTU", "tonnage", "duct", "SEER", "AFUE", "heat pump", "compressor", "recovery", "EPA 608", "ASHRAE"],
+    "trusted_sources": [
+      "ashrae.org", "acca.org", "achrnews.com",
+      "epa.gov/section608", "carrier.com/commercial", "trane.com"
+    ],
+    "query_suffix": "ASHRAE ACCA HVAC standard",
+    "citation_prefix": "Per ASHRAE"
+  },
+  "it_field": {
+    "keywords": ["cable", "fiber", "cat6", "patch", "rack", "switch", "router", "SFP", "TIA", "structured cabling", "ethernet"],
+    "trusted_sources": [
+      "tiaonline.org", "cisco.com/c/en/us/support",
+      "commscope.com", "panduit.com", "bicsi.org"
+    ],
+    "query_suffix": "TIA-568 IEEE cabling standard",
+    "citation_prefix": "Per TIA-568"
+  },
+  "structural": {
+    "keywords": ["bolt", "anchor", "beam", "joist", "shear", "load", "lag", "LVL", "PSL", "LSL", "stud", "IBC", "AWC"],
+    "trusted_sources": [
+      "awc.org", "strongtie.com", "iccsafe.org",
+      "apawood.org", "weyerhaeuser.com/woodproducts"
+    ],
+    "query_suffix": "IBC AWC structural code installation",
+    "citation_prefix": "Per AWC"
+  },
+  "general": {
+    "keywords": [],
+    "trusted_sources": ["osha.gov", "nist.gov"],
+    "query_suffix": "trade professional technical specification",
+    "citation_prefix": "According to"
+  }
+}
