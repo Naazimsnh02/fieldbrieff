@@ -1,5 +1,6 @@
 import { useConversation } from '@elevenlabs/react';
 import { useState, useCallback, useEffect, useRef } from 'react';
+import PhotoQuery from './PhotoQuery';
 
 const NUM_BARS = 40;
 
@@ -8,11 +9,18 @@ export default function VoiceAgent({ agentId }) {
   const [error, setError] = useState(null);
   const barsRef = useRef([]);
   const orbRef = useRef(null);
+  const pendingContextRef = useRef(null); // image description waiting to be sent on connect
 
   const conversation = useConversation({
     onConnect: () => {
       console.log('Connected to FieldBrieff');
       setError(null);
+      // Send any image description that was captured before the session started
+      if (pendingContextRef.current) {
+        conversation.sendContextualUpdate(pendingContextRef.current);
+        console.log('[Vision] Sent pending image context on connect');
+        pendingContextRef.current = null;
+      }
     },
     onDisconnect: () => console.log('Disconnected'),
     onMessage: (message) => {
@@ -147,6 +155,23 @@ export default function VoiceAgent({ agentId }) {
       <span className={`vc-label ${stateClass}`}>
         {!isConnected ? 'Tap to start' : 'Tap to end session'}
       </span>
+
+      {/* Photo Query — Gemini Vision bridge */}
+      <div className="vc-photo-divider">
+        <span>or</span>
+      </div>
+      <PhotoQuery
+        onImageAnalyzed={(description) => {
+          if (isConnected) {
+            conversation.sendContextualUpdate(description);
+            console.log('[Vision] Sent image context to active session');
+          } else {
+            pendingContextRef.current = description;
+            console.log('[Vision] Stored image context — will send on connect');
+          }
+        }}
+        isConnected={isConnected}
+      />
 
       {/* Error */}
       {error && (

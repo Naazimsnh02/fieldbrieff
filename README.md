@@ -18,6 +18,8 @@ Built for electricians, plumbers, HVAC techs, structural engineers, and IT/cabli
 
 ## How It Works
 
+### Voice Query
+
 ```
 Voice Question (Phone / Web Widget)
         │
@@ -25,7 +27,7 @@ Voice Question (Phone / Web Widget)
   ElevenLabs Conversational AI  ──►  Speech-to-Text
         │
         ▼
-  LLM Reasoning (Gemini 2.0 Flash)
+  LLM Reasoning (Gemini 2.5 Flash Lite)
         │
         ▼
   Calls /tool/search  ──►  Domain Classification  ──►  Firecrawl Search
@@ -37,18 +39,47 @@ Voice Question (Phone / Web Widget)
   Cited Answer  ──►  Text-to-Speech  ──►  User hears response
 ```
 
-1. You ask a question by voice (phone call or browser widget)
+1. Ask a question by voice (phone call or browser widget)
 2. ElevenLabs handles speech-to-text and LLM reasoning
-3. The server classifies your question into a trade domain (electrical, plumbing, HVAC, structural, IT/cabling)
+3. The server classifies the question into a trade domain (electrical, plumbing, HVAC, structural, IT/cabling)
 4. Firecrawl searches authoritative sources — not SEO-ranked results
 5. Results are scored by source authority (NFPA, OSHA, ASHRAE, etc.)
 6. You hear a cited answer with the relevant code reference
+
+### Photo Query
+
+```
+Tap camera button  ──►  Capture frame
+        │
+        ▼
+  POST /tool/analyze-image  ──►  Gemini Vision API (gemini-2.5-flash-lite)
+        │
+        ▼
+  Equipment description (labels, ratings, specs)
+        │
+        ├── Session active?  ──YES──►  sendContextualUpdate() to ElevenLabs agent
+        │                                       │
+        └── Session not yet started?            ▼
+                    │               Agent silently holds context
+                    ▼               Worker asks question verbally
+            Queued in memory        Agent answers with visual context
+                    │
+                    ▼
+            Sent automatically on connect
+```
+
+1. Tap the camera button in the web widget
+2. Point at a panel, junction box, breaker, pipe label, or any equipment
+3. Capture — Gemini Vision identifies brands, ratings, wire gauges, model numbers
+4. The description is injected into the ElevenLabs session as context (silently — no interruption)
+5. Ask your question verbally — the agent answers with full awareness of what it's looking at
 
 ---
 
 ## Features
 
 - **Voice-first** — call a phone number or tap the web widget, no typing required
+- **Photo Query** — point camera at equipment, Gemini Vision identifies specs and injects context into the voice session
 - **5 trade domains** — electrical (NEC), plumbing (IPC/UPC), HVAC (ASHRAE), structural (AWC/IBC), IT/cabling (TIA-568)
 - **Cited answers** — responses include regulatory citations (e.g., "Per NEC 210.52...")
 - **Source authority scoring** — trusted sources like nfpa.org and osha.gov rank higher than generic results
@@ -63,6 +94,8 @@ Voice Question (Phone / Web Widget)
 | Layer | Technology |
 |-------|------------|
 | **Voice AI** | [ElevenLabs Conversational AI](https://elevenlabs.io) (STT + LLM + TTS) |
+| **LLM** | Gemini 2.5 Flash Lite (via ElevenLabs) |
+| **Vision** | [Gemini Vision API](https://ai.google.dev) — `gemini-2.5-flash-lite` |
 | **Web Search** | [Firecrawl](https://firecrawl.dev) v2 API |
 | **Telephony** | [Twilio](https://twilio.com) (PSTN bridge) |
 | **Backend** | Node.js, Express 5 |
@@ -103,6 +136,7 @@ cp .env.example .env
 | `ELEVENLABS_API_KEY` | Yes | ElevenLabs API key |
 | `ELEVENLABS_AGENT_ID` | Yes | ElevenLabs agent identifier |
 | `FIRECRAWL_API_KEY` | Yes | Firecrawl API key |
+| `GEMINI_API_KEY` | Yes | Google AI Studio API key (for Photo Query vision analysis) |
 | `TWILIO_ACCOUNT_SID` | No | Twilio account SID (for phone feature) |
 | `TWILIO_AUTH_TOKEN` | No | Twilio auth token |
 | `TWILIO_PHONE_NUMBER` | No | Twilio inbound phone number |
@@ -154,6 +188,23 @@ Called by the ElevenLabs agent during voice conversations. Accepts a query, clas
 
 Browser-friendly test endpoint — same logic as POST, useful for validation without spending ElevenLabs credits.
 
+### `POST /tool/analyze-image`
+
+Called by the frontend Photo Query feature. Accepts a base64-encoded image, runs it through Gemini Vision, and returns a field-tech-optimised description of what's visible — labels, ratings, wire gauges, model numbers, pipe sizes, etc.
+
+```json
+// Request
+{ "imageBase64": "<base64>", "mimeType": "image/jpeg" }
+
+// Response
+{
+  "description": "Siemens QF220 20A double-pole GFCI breaker. Voltage rating 120/240V AC. Label shows 'GFCI' in red. No visible trip indicator. Panel slot shows standard 1-inch width.",
+  "elapsed_ms": 1240
+}
+```
+
+The description is then injected into the active ElevenLabs session via `sendContextualUpdate()` — silently, so the agent has visual context when the worker asks their question verbally.
+
 ### `POST /webhook/twilio`
 
 Twilio webhook that bridges incoming phone calls to the ElevenLabs agent via WebSocket.
@@ -168,6 +219,7 @@ fieldbrieff/
 │   ├── index.js                    # Express app entry point
 │   ├── routes/
 │   │   ├── tool-handler.js         # Search endpoint (domain classify → Firecrawl → score)
+│   │   ├── vision-handler.js       # Image analysis endpoint (Gemini Vision)
 │   │   ├── health.js               # Health check
 │   │   └── webhook.js              # Twilio PSTN webhook
 │   ├── lib/
@@ -179,7 +231,8 @@ fieldbrieff/
 │   └── src/
 │       ├── App.jsx                 # Main layout with hero + voice console
 │       └── components/
-│           ├── VoiceAgent.jsx      # ElevenLabs WebRTC voice widget
+│           ├── VoiceAgent.jsx      # ElevenLabs WebRTC voice widget + context bridge
+│           ├── PhotoQuery.jsx      # Camera capture → Gemini Vision → context inject
 │           └── DomainBadge.jsx     # Trade domain indicator
 ├── scripts/
 │   ├── test-e2e.js                 # E2E test suite (15+ queries across all domains)
@@ -305,9 +358,9 @@ Current domains cover five core trades. Planned expansions:
 - Fire suppression — NFPA 13, 25 sprinkler installation and inspection
 
 **Platform**
+- [x] Photo queries — point camera at equipment, Gemini Vision injects context into the voice session
 - [ ] Offline mode — cached answers for common queries with no signal
 - [ ] Multilingual support — Spanish first (largest non-English field worker population in the US)
-- [ ] Photo queries — point camera at a panel, junction box, or pipe, get a voice answer
 - [ ] Crew accounts — shared query history across a job site team
 - [ ] Wearable support — Apple Watch complication and Wear OS tile for direct-dial
 - [ ] Job management integrations — Procore, Buildertrend, ServiceTitan
