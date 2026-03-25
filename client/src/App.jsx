@@ -31,8 +31,7 @@ export default function App() {
       <main className="main-content">
         {/* Hero */}
         <section className="hero-section">
-          <div className="hero-badge">Voice Intelligence</div>
-          <h1>
+<h1>
             Ask a field question.
             <br />
             Get a <span className="accent">cited answer</span>.

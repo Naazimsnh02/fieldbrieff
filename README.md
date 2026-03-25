@@ -1,5 +1,15 @@
 # FieldBrieff
 
+[![ElevenLabs](https://img.shields.io/badge/ElevenLabs-Conversational%20AI-orange?style=flat-square&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyUzYuNDggMjIgMTIgMjIgMjIgMTcuNTIgMjIgMTIgMTcuNTIgMiAxMiAyWk0xMiA5QzEzLjY2IDkgMTUgMTAuMzQgMTUgMTJTMTMuNjYgMTUgMTIgMTUgOSAxMy42NiA5IDEyIDEwLjM0IDkgMTIgOVoiLz48L3N2Zz4=)](https://elevenlabs.io)
+[![Firecrawl](https://img.shields.io/badge/Firecrawl-Search%20API-red?style=flat-square)](https://firecrawl.dev)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://fieldbrieff.vercel.app)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+[![ElevenHacks](https://img.shields.io/badge/ElevenHacks-2026-purple?style=flat-square)](https://hacks.elevenlabs.io)
+
+![FieldBrieff — Voice Intelligence for Field Workers](public/thumbnail.png)
+
 **Screen-free voice intelligence for field workers.** Ask technical trade questions by phone call or web widget — get cited, authoritative answers in under 8 seconds, hands-free.
 
 Built for electricians, plumbers, HVAC techs, structural engineers, and IT/cabling specialists who need code-compliant answers without taking off their gloves.
@@ -241,6 +251,73 @@ node scripts/seed-knowledge-base.js
 
 ---
 
+## Truly Hands-Free: Phone Shortcuts
+
+The fastest way to use FieldBrieff on a job site is to make the call a single tap or button press — no unlocking, no dialing.
+
+### iOS
+
+**Action Button (iPhone 16 Pro / 17 series)**
+1. Settings → Action Button → set to **Call** → select the FieldBrieff contact
+2. One physical press dials instantly, even from a locked screen
+
+**Siri (all iPhones)**
+- Save the number as a contact named "FieldBrieff"
+- Say: *"Hey Siri, call FieldBrieff"* — works with AirPods in, screen off, gloves on
+
+**Home Screen shortcut**
+1. Open the Phone app → Contacts → FieldBrieff → tap the share icon
+2. Tap **Add to Home Screen** → place it on your first screen or in a widget stack
+
+**Back Tap (iPhone 8+, iOS 14+)**
+1. Settings → Accessibility → Touch → Back Tap
+2. Assign **Double Tap** or **Triple Tap** → Shortcuts → create a "Call FieldBrieff" shortcut
+
+### Android
+
+**Direct Dial widget**
+1. Long-press home screen → Widgets → search **Direct Dial**
+2. Select the FieldBrieff contact → place on home screen — one tap, no unlock needed (if allowed in lock settings)
+
+**Google Assistant (all Android)**
+- Save as contact "FieldBrieff"
+- Say: *"Hey Google, call FieldBrieff"* — works with screen off and earbuds in
+
+**Quick Shortcut (Samsung One UI)**
+1. Long-press home screen → Widgets → Contacts → 1×1 contact shortcut
+2. Select FieldBrieff → place it in the corner of your home screen
+
+**Bixby Routines (Samsung)**
+- Trigger: connect to Bluetooth headset → Action: call FieldBrieff
+- Auto-calls the moment you put in your earpiece at the job site
+
+---
+
+## Roadmap
+
+Current domains cover five core trades. Planned expansions:
+
+**More Trade Domains**
+- Welding & metal fab — AWS D1.1, OSHA 1910.252
+- Roofing & waterproofing — NRCA guidelines, local wind/uplift codes
+- Automotive & fleet — SAE torque specs, OBD diagnostic codes
+- Landscaping & irrigation — EPA WaterSense, local watering restrictions
+- Fire suppression — NFPA 13, 25 sprinkler installation and inspection
+
+**Platform**
+- [ ] Offline mode — cached answers for common queries with no signal
+- [ ] Multilingual support — Spanish first (largest non-English field worker population in the US)
+- [ ] Photo queries — point camera at a panel, junction box, or pipe, get a voice answer
+- [ ] Crew accounts — shared query history across a job site team
+- [ ] Wearable support — Apple Watch complication and Wear OS tile for direct-dial
+- [ ] Job management integrations — Procore, Buildertrend, ServiceTitan
+
+**Hardware**
+- Bluetooth push-to-talk button support (e.g., Jabra, Plantronics PTT devices)
+- Integration with smart hard hats that include built-in speakers/mic
+
+---
+
 ## License
 
-ISC
+[MIT](LICENSE)
