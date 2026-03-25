@@ -1,12 +1,13 @@
 import { useConversation } from '@elevenlabs/react';
 import { useState, useCallback, useEffect, useRef } from 'react';
 
-const NUM_BARS = 24;
+const NUM_BARS = 40;
 
 export default function VoiceAgent({ agentId }) {
   const [messages, setMessages] = useState([]);
   const [error, setError] = useState(null);
   const barsRef = useRef([]);
+  const orbRef = useRef(null);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -28,7 +29,7 @@ export default function VoiceAgent({ agentId }) {
   const isConnected = conversation.status === 'connected';
   const isSpeaking = conversation.isSpeaking;
 
-  // Animate visualizer bars
+  // Animate circular visualizer bars
   useEffect(() => {
     if (!isConnected) return;
 
@@ -36,12 +37,14 @@ export default function VoiceAgent({ agentId }) {
     const animate = () => {
       barsRef.current.forEach((bar, i) => {
         if (!bar) return;
-        const base = isSpeaking ? 20 : 6;
-        const variance = isSpeaking ? 28 : 8;
-        const speed = isSpeaking ? 0.008 : 0.003;
-        const h = base + Math.sin(Date.now() * speed + i * 0.7) * variance * Math.random();
-        bar.style.height = `${Math.max(3, h)}px`;
-        bar.style.opacity = isSpeaking ? '0.8' : '0.4';
+        const angle = (i / NUM_BARS) * Math.PI * 2;
+        const base = isSpeaking ? 18 : 6;
+        const variance = isSpeaking ? 24 : 10;
+        const speed = isSpeaking ? 0.006 : 0.003;
+        const h = base + Math.sin(Date.now() * speed + i * 0.5 + angle) * variance * (0.5 + Math.random() * 0.5);
+        const clampedH = Math.max(4, h);
+        bar.style.height = `${clampedH}px`;
+        bar.style.opacity = isSpeaking ? String(0.6 + Math.sin(Date.now() * 0.004 + i) * 0.3) : '0.35';
       });
       frame = requestAnimationFrame(animate);
     };
@@ -65,86 +68,91 @@ export default function VoiceAgent({ agentId }) {
   }, [conversation]);
 
   const statusText = !isConnected
-    ? 'Ready'
+    ? 'Ready to connect'
     : isSpeaking
       ? 'FieldBrieff is speaking'
-      : 'Listening';
+      : 'Listening...';
 
-  const indicatorClass = !isConnected
-    ? ''
+  const stateClass = !isConnected
+    ? 'idle'
     : isSpeaking
       ? 'speaking'
-      : 'active';
+      : 'listening';
 
   return (
-    <div className="voice-console">
-      {/* Header */}
-      <div className="console-header">
-        <span className="console-title">Voice Console</span>
-        <div className={`console-indicator ${indicatorClass}`}>
-          <div className="console-indicator-dot" />
-          {statusText}
+    <div className={`voice-console ${stateClass}`}>
+      {/* Ambient glow layers */}
+      <div className="vc-glow-layer" />
+      <div className="vc-glow-layer secondary" />
+
+      {/* Orb area */}
+      <div className="vc-orb-area">
+        {/* Pulse rings when active */}
+        {isConnected && (
+          <>
+            <div className={`vc-ring vc-ring-1 ${stateClass}`} />
+            <div className={`vc-ring vc-ring-2 ${stateClass}`} />
+            <div className={`vc-ring vc-ring-3 ${stateClass}`} />
+          </>
+        )}
+
+        {/* Circular visualizer */}
+        {isConnected && (
+          <div className={`vc-circular-vis ${stateClass}`}>
+            {Array.from({ length: NUM_BARS }).map((_, i) => {
+              const angle = (i / NUM_BARS) * 360;
+              return (
+                <div
+                  key={i}
+                  ref={el => barsRef.current[i] = el}
+                  className="vc-vis-bar"
+                  style={{
+                    transform: `rotate(${angle}deg) translateY(-58px)`,
+                    height: '4px',
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Orb button */}
+        <div ref={orbRef} className={`vc-orb ${stateClass}`}>
+          <div className="vc-orb-inner">
+            {!isConnected ? (
+              <button className="vc-btn" onClick={startConversation} aria-label="Start conversation">
+                <svg className="vc-mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="23" />
+                  <line x1="8" y1="23" x2="16" y2="23" />
+                </svg>
+              </button>
+            ) : (
+              <button className="vc-btn active" onClick={stopConversation} aria-label="End conversation">
+                <div className="vc-stop-icon" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Waveform / PTT area */}
-      <div className={`waveform-area ${isConnected ? 'active' : ''}`}>
-        {/* Visualizer */}
-        {isConnected && (
-          <div className="visualizer">
-            {Array.from({ length: NUM_BARS }).map((_, i) => (
-              <div
-                key={i}
-                ref={el => barsRef.current[i] = el}
-                className="vis-bar"
-                style={{
-                  height: '4px',
-                  background: isSpeaking ? 'var(--accent)' : 'var(--green)',
-                }}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* PTT Button */}
-        {!isConnected ? (
-          <button className="ptt-btn" onClick={startConversation} aria-label="Start conversation">
-            <svg className="ptt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" y1="19" x2="12" y2="23" />
-              <line x1="8" y1="23" x2="16" y2="23" />
-            </svg>
-          </button>
-        ) : (
-          <button className="ptt-btn stop" onClick={stopConversation} aria-label="End conversation">
-            <div className="stop-icon" />
-          </button>
-        )}
-
-        {/* Label */}
-        <span className={`ptt-label ${isConnected ? 'active' : ''}`}>
-          {!isConnected ? 'Tap to connect' : 'Tap to end'}
-        </span>
-
-        {/* Error */}
-        {error && (
-          <div style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            color: 'var(--red)',
-            marginTop: '8px',
-          }}>
-            {error}
-          </div>
-        )}
+      {/* Status */}
+      <div className={`vc-status ${stateClass}`}>
+        <div className={`vc-status-dot ${stateClass}`} />
+        <span>{statusText}</span>
       </div>
 
-      {/* Footer */}
-      <div className="console-footer">
-        <span className="latency-tag">WebRTC / Low Latency</span>
-        <span className="webrtc-badge">WebRTC</span>
-      </div>
+      {/* Label */}
+      <span className={`vc-label ${stateClass}`}>
+        {!isConnected ? 'Tap to start' : 'Tap to end session'}
+      </span>
+
+      {/* Error */}
+      {error && (
+        <div className="vc-error">{error}</div>
+      )}
+
     </div>
   );
 }

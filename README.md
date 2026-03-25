@@ -1,0 +1,246 @@
+# FieldBrieff
+
+**Screen-free voice intelligence for field workers.** Ask technical trade questions by phone call or web widget — get cited, authoritative answers in under 8 seconds, hands-free.
+
+Built for electricians, plumbers, HVAC techs, structural engineers, and IT/cabling specialists who need code-compliant answers without taking off their gloves.
+
+---
+
+## How It Works
+
+```
+Voice Question (Phone / Web Widget)
+        │
+        ▼
+  ElevenLabs Conversational AI  ──►  Speech-to-Text
+        │
+        ▼
+  LLM Reasoning (Gemini 2.0 Flash)
+        │
+        ▼
+  Calls /tool/search  ──►  Domain Classification  ──►  Firecrawl Search
+        │                                                      │
+        ▼                                                      ▼
+  Source Authority Scoring  ◄──────────────────────  Ranked Results
+        │
+        ▼
+  Cited Answer  ──►  Text-to-Speech  ──►  User hears response
+```
+
+1. You ask a question by voice (phone call or browser widget)
+2. ElevenLabs handles speech-to-text and LLM reasoning
+3. The server classifies your question into a trade domain (electrical, plumbing, HVAC, structural, IT/cabling)
+4. Firecrawl searches authoritative sources — not SEO-ranked results
+5. Results are scored by source authority (NFPA, OSHA, ASHRAE, etc.)
+6. You hear a cited answer with the relevant code reference
+
+---
+
+## Features
+
+- **Voice-first** — call a phone number or tap the web widget, no typing required
+- **5 trade domains** — electrical (NEC), plumbing (IPC/UPC), HVAC (ASHRAE), structural (AWC/IBC), IT/cabling (TIA-568)
+- **Cited answers** — responses include regulatory citations (e.g., "Per NEC 210.52...")
+- **Source authority scoring** — trusted sources like nfpa.org and osha.gov rank higher than generic results
+- **Sub-8-second latency** — from question to spoken answer
+- **Multi-turn conversations** — ask follow-up questions naturally
+- **Phone + web** — Twilio PSTN integration and React web widget
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Voice AI** | [ElevenLabs Conversational AI](https://elevenlabs.io) (STT + LLM + TTS) |
+| **Web Search** | [Firecrawl](https://firecrawl.dev) v2 API |
+| **Telephony** | [Twilio](https://twilio.com) (PSTN bridge) |
+| **Backend** | Node.js, Express 5 |
+| **Frontend** | React 19, Vite, @elevenlabs/react SDK |
+| **Deployment** | Vercel |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- API keys for [ElevenLabs](https://elevenlabs.io), [Firecrawl](https://firecrawl.dev), and optionally [Twilio](https://twilio.com)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/naazimsnh02/fieldbrieff.git
+cd fieldbrieff
+
+# Install backend dependencies
+npm install
+
+# Install frontend dependencies
+cd client && npm install && cd ..
+
+# Configure environment
+cp .env.example .env
+# Edit .env with your API keys
+```
+
+### Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `ELEVENLABS_API_KEY` | Yes | ElevenLabs API key |
+| `ELEVENLABS_AGENT_ID` | Yes | ElevenLabs agent identifier |
+| `FIRECRAWL_API_KEY` | Yes | Firecrawl API key |
+| `TWILIO_ACCOUNT_SID` | No | Twilio account SID (for phone feature) |
+| `TWILIO_AUTH_TOKEN` | No | Twilio auth token |
+| `TWILIO_PHONE_NUMBER` | No | Twilio inbound phone number |
+| `PORT` | No | Server port (default: `3001`) |
+| `BASE_URL` | No | Production URL for webhooks |
+
+### Running Locally
+
+```bash
+# Terminal 1 — Backend (port 3001)
+npm run dev
+
+# Terminal 2 — Frontend (port 5173, proxies API to :3001)
+cd client && npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173) to use the web voice widget.
+
+---
+
+## API Endpoints
+
+### `GET /health`
+
+Health check endpoint.
+
+```json
+{ "status": "ok", "service": "FieldBrieff", "timestamp": "2025-01-01T00:00:00.000Z" }
+```
+
+### `POST /tool/search`
+
+Called by the ElevenLabs agent during voice conversations. Accepts a query, classifies the trade domain, searches authoritative sources via Firecrawl, and returns scored results.
+
+```json
+// Request
+{ "query": "What gauge wire for a 20-amp kitchen circuit?" }
+
+// Response
+{
+  "domain": "electrical",
+  "citation_prefix": "Per NEC",
+  "results": [ ... ],
+  "elapsed_ms": 1823
+}
+```
+
+### `GET /tool/search?q=...`
+
+Browser-friendly test endpoint — same logic as POST, useful for validation without spending ElevenLabs credits.
+
+### `POST /webhook/twilio`
+
+Twilio webhook that bridges incoming phone calls to the ElevenLabs agent via WebSocket.
+
+---
+
+## Project Structure
+
+```
+fieldbrieff/
+├── server/
+│   ├── index.js                    # Express app entry point
+│   ├── routes/
+│   │   ├── tool-handler.js         # Search endpoint (domain classify → Firecrawl → score)
+│   │   ├── health.js               # Health check
+│   │   └── webhook.js              # Twilio PSTN webhook
+│   ├── lib/
+│   │   ├── firecrawl.js            # Firecrawl v2 wrapper with markdown cleaning
+│   │   └── source-trust-index.js   # Source authority scoring
+│   └── config/
+│       └── domains.json            # Trade domains, keywords, trusted sources
+├── client/
+│   └── src/
+│       ├── App.jsx                 # Main layout with hero + voice console
+│       └── components/
+│           ├── VoiceAgent.jsx      # ElevenLabs WebRTC voice widget
+│           └── DomainBadge.jsx     # Trade domain indicator
+├── scripts/
+│   ├── test-e2e.js                 # E2E test suite (15+ queries across all domains)
+│   ├── test-firecrawl.js           # Manual Firecrawl testing
+│   ├── configure-agent.js          # ElevenLabs agent setup
+│   ├── configure-twilio.js         # Twilio webhook setup
+│   └── seed-knowledge-base.js      # Upload regulatory docs to ElevenLabs KB
+├── vercel.json                     # Vercel deployment config
+└── .env.example                    # Environment variable template
+```
+
+---
+
+## Deployment
+
+FieldBrieff deploys to **Vercel** as a single serverless function serving both the API and the React frontend.
+
+```bash
+# Build and deploy
+vercel --prod
+```
+
+The `vercel-build` script automatically builds the React client and bundles it with the Express server.
+
+---
+
+## Testing
+
+```bash
+# Run E2E tests against the search endpoint
+node scripts/test-e2e.js
+
+# Test Firecrawl integration directly
+node scripts/test-firecrawl.js
+```
+
+The E2E suite validates domain classification, citation prefixes, result quality, and latency across 15+ trade-specific queries.
+
+---
+
+## Knowledge Base
+
+The ElevenLabs agent is backed by a pre-loaded knowledge base of regulatory documents for faster, offline-capable answers. These documents are indexed via RAG and used as a primary source before falling back to live Firecrawl search.
+
+| Document | Source |
+|----------|--------|
+| OSHA 1910.303 — General Electrical Requirements | [osha.gov/1910.303](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303) |
+| OSHA 1910.304 — Wiring Design and Protection | [osha.gov/1910.304](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.304) |
+| OSHA 1910.269 — HVAC and Electrical Safety | [osha.gov/1910.269](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.269) |
+| OSHA 1926.416 — Construction Electrical Safety | [osha.gov/1926.416](https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.416) |
+
+To add more documents to the knowledge base, use the seed script:
+
+```bash
+node scripts/seed-knowledge-base.js
+```
+
+---
+
+## Supported Trade Domains
+
+| Domain | Standards | Citation Prefix | Example Question |
+|--------|-----------|-----------------|------------------|
+| **Electrical** | NEC, NFPA 70 | Per NEC | "What gauge wire for a 20-amp circuit?" |
+| **Plumbing** | IPC, UPC | Per IPC | "Minimum slope for a 4-inch drain pipe?" |
+| **HVAC** | ASHRAE, EPA 608 | Per ASHRAE | "Recovery requirements for R-410A?" |
+| **Structural** | AWC, IBC | Per AWC | "Torque spec for 3/4 inch lag bolt into LVL?" |
+| **IT/Cabling** | TIA-568 | Per TIA-568 | "Max distance for Cat6A horizontal run?" |
+
+---
+
+## License
+
+ISC

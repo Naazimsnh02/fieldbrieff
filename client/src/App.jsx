@@ -8,7 +8,6 @@ const DEMO_QUERIES = [
   "Torque spec for 3/4 inch lag bolt into LVL beam?",
   "Refrigerant recovery requirements EPA 608?",
   "Minimum drain slope for 4 inch DWV pipe?",
-  "Cat6 max run length without a repeater?",
 ];
 
 export default function App() {
@@ -17,7 +16,7 @@ export default function App() {
       {/* Top Bar */}
       <nav className="top-bar">
         <div className="top-bar-left">
-          <div className="logo-mark">F</div>
+          <img src="/icon.png" alt="FieldBrieff" className="logo-icon" />
           <div className="logo-text">
             Field<span>Brieff</span>
           </div>
@@ -34,7 +33,7 @@ export default function App() {
         <section className="hero-section">
           <div className="hero-badge">Voice Intelligence</div>
           <h1>
-            Ask a trade question.
+            Ask a field question.
             <br />
             Get a <span className="accent">cited answer</span>.
           </h1>
