@@ -4,48 +4,28 @@ import { classifyDomain, buildSearchQuery, scoreResults, getCitationPrefix } fro
 
 const router = Router();
 
-router.post('/search', async (req, res) => {
+async function handleSearch(query, res) {
   const startTime = Date.now();
 
-  // Log full body to debug ElevenLabs payload format
-  console.log('[Tool] RAW BODY:', JSON.stringify(req.body));
-
-  // ElevenLabs sends parameters flat at top level, but try all possible locations
-  const query = req.body?.query
-    || req.body?.parameters?.query
-    || req.body?.body?.query
-    || req.body?.text
-    || req.body?.input
-    || (typeof req.body === 'string' ? req.body : null);
-
   if (!query || !query.trim()) {
-    console.log('[Tool] No query found in body. Keys:', Object.keys(req.body || {}));
     return res.json({
       domain: 'general',
       citation_prefix: 'According to',
       results: [],
-      elapsed_ms: 0,
-      debug_keys: Object.keys(req.body || {})
+      elapsed_ms: 0
     });
   }
 
   console.log(`[Tool] Query received: "${query}"`);
 
   try {
-    // Step 1: Classify domain from query keywords
     const domain = classifyDomain(query);
-
-    // Step 2: Build targeted search query with authoritative suffix
     const searchQuery = buildSearchQuery(query, domain);
     console.log(`[Tool] Domain: ${domain} | Search: "${searchQuery}"`);
 
-    // Step 3: Firecrawl Search — limit 3 for speed
     const rawResults = await firecrawlSearch(searchQuery, { limit: 3 });
-
-    // Step 4: Score by source trust
     const scoredResults = scoreResults(rawResults, domain);
 
-    // Step 5: Format lean results for the agent's LLM — keep content short to reduce LLM processing time
     const citationPrefix = getCitationPrefix(domain);
     const formattedResults = scoredResults
       .slice(0, 3)
@@ -60,7 +40,6 @@ router.post('/search', async (req, res) => {
     const elapsed = Date.now() - startTime;
     console.log(`[Tool] Responded in ${elapsed}ms | Domain: ${domain} | Results: ${formattedResults.length}`);
 
-    // Return structured data — the agent's LLM will synthesize the spoken answer
     res.json({
       domain,
       citation_prefix: citationPrefix,
@@ -77,6 +56,40 @@ router.post('/search', async (req, res) => {
       error: err.message
     });
   }
+}
+
+// GET /tool/search?q=... — test from browser without ElevenLabs credits
+router.get('/search', (req, res) => {
+  const query = req.query.q;
+  if (!query) {
+    return res.json({
+      usage: 'GET /tool/search?q=your+question+here',
+      examples: [
+        '/tool/search?q=lag+bolt+spacing+for+deck+ledger',
+        '/tool/search?q=what+gauge+wire+for+20+amp+circuit',
+        '/tool/search?q=minimum+pipe+slope+for+drain+line'
+      ]
+    });
+  }
+  handleSearch(query, res);
+});
+
+// POST /tool/search — called by ElevenLabs agent during voice conversations
+router.post('/search', (req, res) => {
+  console.log('[Tool] RAW BODY:', JSON.stringify(req.body));
+
+  const query = req.body?.query
+    || req.body?.parameters?.query
+    || req.body?.body?.query
+    || req.body?.text
+    || req.body?.input
+    || (typeof req.body === 'string' ? req.body : null);
+
+  if (!query || !query.trim()) {
+    console.log('[Tool] Empty query. Keys:', Object.keys(req.body || {}));
+  }
+
+  handleSearch(query, res);
 });
 
 export default router;
