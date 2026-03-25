@@ -275,8 +275,8 @@ h1 .accent::after {
 /* ── Orb area ── */
 .vc-orb-area {
   position: relative;
-  width: 160px;
-  height: 160px;
+  width: 190px;
+  height: 190px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -331,10 +331,10 @@ h1 .accent::after {
   position: absolute;
   width: 2.5px;
   left: 50%;
-  top: 50%;
+  bottom: 50%;
   margin-left: -1.25px;
   border-radius: 2px;
-  transform-origin: center top;
+  transform-origin: center bottom;
   transition: height 0.08s ease;
 }
 

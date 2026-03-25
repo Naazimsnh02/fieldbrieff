@@ -46,11 +46,11 @@ export default function VoiceAgent({ agentId }) {
       barsRef.current.forEach((bar, i) => {
         if (!bar) return;
         const angle = (i / NUM_BARS) * Math.PI * 2;
-        const base = isSpeaking ? 18 : 6;
-        const variance = isSpeaking ? 24 : 10;
+        const base = isSpeaking ? 8 : 3;
+        const variance = isSpeaking ? 14 : 6;
         const speed = isSpeaking ? 0.006 : 0.003;
         const h = base + Math.sin(Date.now() * speed + i * 0.5 + angle) * variance * (0.5 + Math.random() * 0.5);
-        const clampedH = Math.max(4, h);
+        const clampedH = Math.max(3, h);
         bar.style.height = `${clampedH}px`;
         bar.style.opacity = isSpeaking ? String(0.6 + Math.sin(Date.now() * 0.004 + i) * 0.3) : '0.35';
       });
@@ -116,7 +116,7 @@ export default function VoiceAgent({ agentId }) {
                   className="vc-vis-bar"
                   style={{
                     transform: `rotate(${angle}deg) translateY(-58px)`,
-                    height: '4px',
+                    height: '3px',
                   }}
                 />
               );
