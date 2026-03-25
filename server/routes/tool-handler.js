@@ -7,15 +7,25 @@ const router = Router();
 router.post('/search', async (req, res) => {
   const startTime = Date.now();
 
-  const query = req.body?.query || req.body?.parameters?.query || req.body?.body?.query;
+  // Log full body to debug ElevenLabs payload format
+  console.log('[Tool] RAW BODY:', JSON.stringify(req.body));
+
+  // ElevenLabs sends parameters flat at top level, but try all possible locations
+  const query = req.body?.query
+    || req.body?.parameters?.query
+    || req.body?.body?.query
+    || req.body?.text
+    || req.body?.input
+    || (typeof req.body === 'string' ? req.body : null);
 
   if (!query || !query.trim()) {
-    // ElevenLabs dashboard test button sends empty query — return graceful empty result
+    console.log('[Tool] No query found in body. Keys:', Object.keys(req.body || {}));
     return res.json({
       domain: 'general',
       citation_prefix: 'According to',
       results: [],
-      elapsed_ms: 0
+      elapsed_ms: 0,
+      debug_keys: Object.keys(req.body || {})
     });
   }
 
@@ -42,7 +52,8 @@ router.post('/search', async (req, res) => {
       .map(r => ({
         source: r.domain,
         title: r.title,
-        content: r.content.slice(0, 400),
+        url: r.url,
+        content: r.content.slice(0, 1200),
         trusted: r.trustScore === 2
       }));
 
