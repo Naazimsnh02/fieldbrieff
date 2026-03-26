@@ -42,3 +42,4 @@ Thumbs.db
 *.pid
 *.seed
 .vercel
+/demo-video

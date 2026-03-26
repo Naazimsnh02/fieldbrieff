@@ -28,7 +28,7 @@ router.post('/twilio', async (req, res) => {
     );
     if (!signedRes.ok) throw new Error(`ElevenLabs signed URL error: ${signedRes.status}`);
     const { signed_url } = await signedRes.json();
-    streamUrl = signed_url;
+    streamUrl = signed_url.replace(/&/g, '&amp;');
   } catch (err) {
     console.error('[Webhook] Failed to get signed URL:', err.message);
     res.type('text/xml');
